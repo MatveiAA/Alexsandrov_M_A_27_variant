@@ -1,5 +1,6 @@
 using ElectronicsStore.Data;
 using ElectronicsStore.Repositories;
+using ElectronicsStore.Reports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -17,6 +18,7 @@ public static class DependencyContainer
         services.AddTransient<IProductRepository, ProductRepository>();
         services.AddTransient<ICustomerRepository, CustomerRepository>();
         services.AddTransient<IOrderRepository, OrderRepository>();
+        services.AddTransient<StoreReports>();
         services.AddTransient<MainForm>();
         services.AddTransient<ProductListForm>();
         services.AddTransient<CustomerListForm>();
