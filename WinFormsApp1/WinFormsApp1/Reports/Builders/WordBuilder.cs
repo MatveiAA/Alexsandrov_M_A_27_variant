@@ -8,7 +8,6 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 
 namespace Lab3.Builders;
 
-/// <summary>Builds a DOCX with repeated table headers, fixed column widths and A4 page layout.</summary>
 public sealed class WordBuilder
 {
     private const int PageWidth = 11906;
@@ -30,7 +29,6 @@ public sealed class WordBuilder
         return this;
     }
 
-    /// <summary>Column widths are centimeters; if omitted, distributes the printable width equally.</summary>
     public WordBuilder AddTable(IEnumerable<string> headers, IEnumerable<IReadOnlyList<string?>> rows,
         IReadOnlyList<double>? columnWidthsCm = null)
     {
@@ -48,7 +46,6 @@ public sealed class WordBuilder
         if (widths.Sum() > AvailableWidth)
             throw new ArgumentException("Суммарная ширина таблицы превышает область печати (около 17,83 см).", nameof(columnWidthsCm));
 
-        // Materialize all rows before changing the document; enumerate caller sequences only once.
         var allRows = new IReadOnlyList<string?>[] { headings }.Concat(rows.Select((row, index) =>
         {
             if (row is null || row.Count != headings.Length)

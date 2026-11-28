@@ -5,7 +5,6 @@ namespace Lab3.Builders;
 
 internal static class BuilderOutput
 {
-    // Render to a sibling file first: a builder failure must not destroy an existing report.
     internal static void Save(string path, Action<Stream> write)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);

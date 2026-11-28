@@ -9,7 +9,6 @@ using X = DocumentFormat.OpenXml.Spreadsheet;
 
 namespace Lab3.Builders;
 
-/// <summary>Builds a single-sheet XLSX with typed cells, bordered tables and optional totals.</summary>
 public sealed class ExcelBuilder
 {
     private const int MaximumRows = 1_048_576;
@@ -45,11 +44,6 @@ public sealed class ExcelBuilder
         return AddLine(text, Plain);
     }
 
-    /// <summary>
-    /// Adds a table. <paramref name="totals"/> contains calculated values, normally projected with LINQ;
-    /// put a label in its first cell or pass null/empty in that cell to use «Итого».
-    /// Supported cells: null, string, bool, primitive numeric types, DateOnly, DateTime.
-    /// </summary>
     public ExcelBuilder AddTable(IEnumerable<string> headers, IEnumerable<IReadOnlyList<object?>> rows,
         IReadOnlyList<object?>? totals = null)
     {
@@ -135,7 +129,6 @@ public sealed class ExcelBuilder
         cell.CellReference = "A" + nextRow.ToString(CultureInfo.InvariantCulture);
         var row = new X.Row(cell) { RowIndex = (uint)nextRow };
         var lineCount = 1 + text.Replace("\r\n", "\n").Count(ch => ch is '\r' or '\n');
-        // Excel does not automatically fit the height of merged cells.
         row.Height = Math.Min(409, (style == Heading ? 24 : 16) * lineCount + 2);
         row.CustomHeight = true;
         data.Append(row);
@@ -149,7 +142,7 @@ public sealed class ExcelBuilder
         switch (value)
         {
             case null:
-                break; // Styled but genuinely blank.
+                break;
             case string text:
                 if (text.Length > 32_767)
                     throw new ArgumentException("Текст ячейки Excel не может превышать 32767 знаков.", nameof(value));
@@ -190,7 +183,6 @@ public sealed class ExcelBuilder
         {
             if (date < new DateTime(1900, 1, 1))
                 throw new ArgumentException("Числовая дата Excel должна быть не ранее 01.01.1900.", nameof(value));
-            // Excel includes a fictitious 1900-02-29; before March its serial is one less than OA.
             var serial = date.ToOADate() - (date < new DateTime(1900, 3, 1) ? 1 : 0);
             SetNumber(serial.ToString("R", CultureInfo.InvariantCulture));
             cell.StyleIndex = (style == Total, includeTime) switch
@@ -203,7 +195,6 @@ public sealed class ExcelBuilder
 
     private static string EscapeExcelText(string value)
     {
-        // Protect literal _xHHHH_ sequences and encode XML-forbidden UTF-16 code units per ST_Xstring.
         var sb = new StringBuilder(value.Length);
         for (var i = 0; i < value.Length; i++)
         {

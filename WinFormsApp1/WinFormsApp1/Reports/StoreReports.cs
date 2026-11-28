@@ -47,7 +47,6 @@ public sealed class StoreReports(IProductRepository products, ICustomerRepositor
                 .Select(i => new Movement(o, i, period.Contains(o.OrderDate), period.Contains(o.ShippedAt), period.Contains(o.DeliveredAt))))
             .Where(i => i.Created || i.Shipped || i.Delivered).ToList();
 
-        // Each operation has its own date and columns, even if the order itself was placed outside the selected period.
         var transactionRows = movements.OrderBy(m => m.Order.Id).ThenBy(m => m.Item.ProductName).Select(m => new object?[]
         {
             m.Order.Id, StoreUi.Name(m.Item.Category), m.Item.ProductName,

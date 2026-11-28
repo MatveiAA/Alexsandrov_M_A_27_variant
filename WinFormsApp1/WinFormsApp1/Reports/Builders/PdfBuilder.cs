@@ -11,7 +11,6 @@ using Color = MigraDoc.DocumentObjectModel.Color;
 
 namespace Lab3.Builders;
 
-/// <summary>Builds an A4 PDF with embedded Windows Arial (or Segoe UI) and native MigraDoc pie charts.</summary>
 public sealed class PdfBuilder
 {
     private static readonly Color Ink = Color.FromRgb(35, 44, 58);
@@ -67,7 +66,6 @@ public sealed class PdfBuilder
         return this;
     }
 
-    /// <summary>Values must be finite and nonnegative. Zero categories remain in the legend.</summary>
     public PdfBuilder AddPieChart(IEnumerable<(string Label, double Value)> slices, string? title = null)
     {
         ArgumentNullException.ThrowIfNull(slices);
@@ -83,7 +81,6 @@ public sealed class PdfBuilder
             return this;
         }
 
-        // Normalize by the largest value, so summing even several huge finite input values does not overflow.
         var weights = entries.Select(entry => entry.Value / largest).ToArray();
         var weightSum = weights.Sum();
         var chart = section.AddChart(ChartType.Pie2D);
@@ -108,9 +105,6 @@ public sealed class PdfBuilder
         return this;
     }
 
-    /// <summary>Saves the PDF. PDFsharp font resolution is initialized on the first save.</summary>
-    /// <remarks>If the host already configures PDFsharp, its resolver must support Arial and Courier New,
-    /// or it must leave the fallback resolver slot available before any fonts are used.</remarks>
     public void Save(string path)
     {
         WindowsFontResolver.EnsureRegistered();
@@ -179,7 +173,6 @@ public sealed class PdfBuilder
 
         internal static void EnsureRegistered()
         {
-            // PDFsharp caches fonts process-wide. Never reset or replace a resolver owned by the host.
             lock (RegistrationLock)
             {
                 if (GlobalFontSettings.FontResolver is WindowsFontResolver ||
@@ -195,7 +188,6 @@ public sealed class PdfBuilder
 
         public FontResolverInfo? ResolveTypeface(string familyName, bool bold, bool italic)
         {
-            // MigraDoc also resolves its Courier New error and bullet faces before rendering any content.
             if (!familyName.Equals("Arial", StringComparison.OrdinalIgnoreCase) &&
                 !familyName.Equals("Segoe UI", StringComparison.OrdinalIgnoreCase) &&
                 !familyName.Equals("Courier New", StringComparison.OrdinalIgnoreCase)) return null;
