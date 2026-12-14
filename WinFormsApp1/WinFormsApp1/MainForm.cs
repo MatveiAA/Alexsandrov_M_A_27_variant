@@ -1,3 +1,4 @@
+using ElectronicsStore.Reports;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ElectronicsStore;
@@ -17,12 +18,26 @@ public partial class MainForm : Form
         directories.DropDownItems.Add("Клиенты", null, (_, _) => ShowForm<CustomerListForm>());
         var operations = new ToolStripMenuItem("Операции");
         operations.DropDownItems.Add("Заказы", null, (_, _) => ShowForm<OrderListForm>());
-        menu.Items.AddRange([directories, operations]);
+        var reports = new ToolStripMenuItem("Отчёты");
+        reports.DropDownItems.Add("Справочники → Word", null, (_, _) => ShowReport(ReportKind.Directories));
+        reports.DropDownItems.Add("Операции и продажи → Excel", null, (_, _) => ShowReport(ReportKind.Operations));
+        reports.DropDownItems.Add("Продажи за день → PDF", null, (_, _) => ShowReport(ReportKind.DailyChart));
+        menu.Items.AddRange([directories, operations, reports]);
         MainMenuStrip = menu;
         Controls.Add(menu);
     }
 
     public MainForm(IServiceProvider services) : this() => _services = services;
+
+    private void ShowReport(ReportKind kind)
+    {
+        if (_services is null) return;
+        StoreUi.Run(this, () =>
+        {
+            using var form = new ReportExportForm(_services.GetRequiredService<StoreReports>(), kind);
+            form.ShowDialog(this);
+        });
+    }
 
     private void ShowForm<T>() where T : Form
     {
