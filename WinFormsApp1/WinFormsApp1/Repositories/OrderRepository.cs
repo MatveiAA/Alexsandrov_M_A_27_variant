@@ -57,7 +57,6 @@ public sealed class OrderRepository(IDbContextFactory<DataContext> factory, ILog
                 product.RemoveFromStock((int)quantity);
             }
 
-
             var saved = order.PrepareForCheckout(customer, products);
             db.Orders.Add(saved);
             db.SaveChanges();
