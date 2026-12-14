@@ -1,45 +1,37 @@
-﻿using System;
-using System.Linq;
-using System.Windows.Forms;
 using ElectronicsStore.Entities;
-using ElectronicsStore.Interfaces;
+using ElectronicsStore.Repositories;
 
-namespace ElectronicsStore
+namespace ElectronicsStore;
+
+public partial class CustomerListForm : Form
 {
-    public partial class CustomerListForm : Form
+    public CustomerListForm(ICustomerRepository repository)
     {
-        private readonly ICustomerRepository _repository;
-
-        public CustomerListForm(ICustomerRepository repository)
+        InitializeComponent();
+        Text = "Клиенты";
+        StartPosition = FormStartPosition.CenterParent;
+        ClientSize = new Size(640, 400);
+        var grid = new StoreGrid<Customer>(("№", c => c.Id), ("ФИО", c => c.FullName), ("Телефон", c => c.Phone));
+        void RefreshGrid() => grid.SetItems(repository.GetAll());
+        void Edit(Customer? customer) => StoreUi.Run(this, () =>
         {
-            InitializeComponent();
-            _repository = repository;
-            LoadData();
-        }
-
-        private void LoadData() => _grid.DataSource = _repository.GetAll().ToList();
-
-        private void BtnAdd_Click(object sender, EventArgs e)
-        {
-            using (var form = new CustomerEditForm(_repository)) { if (form.ShowDialog() == DialogResult.OK) LoadData(); }
-        }
-
-        private void BtnEdit_Click(object sender, EventArgs e)
-        {
-            if (_grid.SelectedRows.Count == 0) return;
-            var cust = (Customer)_grid.SelectedRows[0].DataBoundItem;
-            using (var form = new CustomerEditForm(_repository, cust)) { if (form.ShowDialog() == DialogResult.OK) LoadData(); }
-        }
-
-        private void BtnDelete_Click(object sender, EventArgs e)
-        {
-            if (_grid.SelectedRows.Count == 0) return;
-            var cust = (Customer)_grid.SelectedRows[0].DataBoundItem;
-            if (MessageBox.Show($"Удалить {cust.FullName}?", "Вопрос", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            using var dialog = new CustomerEditForm(repository, customer);
+            if (dialog.ShowDialog(this) == DialogResult.OK) RefreshGrid();
+        });
+        var toolbar = StoreGrid<Customer>.Toolbar();
+        toolbar.Controls.AddRange([
+            StoreGrid<Customer>.Action("Добавить", (_, _) => Edit(null)),
+            StoreGrid<Customer>.Action("Изменить", (_, _) => { if (grid.SelectedItem is { } customer) Edit(customer); }),
+            StoreGrid<Customer>.Action("Удалить", (_, _) => StoreUi.Run(this, () =>
             {
-                _repository.Delete(cust.Id);
-                LoadData();
-            }
-        }
+                if (grid.SelectedItem is not { } customer || MessageBox.Show(this, $"Удалить клиента «{customer.FullName}» из справочника?",
+                        Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                repository.Delete(customer.Id);
+                RefreshGrid();
+            }))
+        ]);
+        Controls.Add(grid);
+        Controls.Add(toolbar);
+        Shown += (_, _) => StoreUi.Run(this, RefreshGrid);
     }
 }

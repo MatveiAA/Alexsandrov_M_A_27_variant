@@ -1,32 +1,31 @@
-﻿using System;
-using System.Windows.Forms;
 using ElectronicsStore.Entities;
-using ElectronicsStore.Interfaces;
+using ElectronicsStore.Repositories;
 
-namespace ElectronicsStore
+namespace ElectronicsStore;
+
+public partial class CustomerEditForm : Form
 {
-    public partial class CustomerEditForm : Form
+    public CustomerEditForm(ICustomerRepository repository, Customer? existing = null)
     {
-        private readonly ICustomerRepository _repository;
-        private readonly Customer _existing;
-
-        public CustomerEditForm(ICustomerRepository repository) { InitializeComponent(); _repository = repository; }
-        public CustomerEditForm(ICustomerRepository repository, Customer customer)
+        InitializeComponent();
+        Text = existing is null ? "Новый клиент" : "Редактирование клиента";
+        ClientSize = new Size(380, 140);
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        StartPosition = FormStartPosition.CenterParent;
+        MaximizeBox = false;
+        var name = new TextBox { Left = 120, Top = 16, Width = 240, MaxLength = 200, Text = existing?.FullName ?? "" };
+        var phone = new TextBox { Left = 120, Top = 52, Width = 240, MaxLength = 40, Text = existing?.Phone ?? "" };
+        var save = new Button { Text = "Сохранить", Left = 120, Top = 91, Width = 105 };
+        save.Click += (_, _) => StoreUi.Run(this, () =>
         {
-            InitializeComponent(); _repository = repository; _existing = customer;
-            _txtName.Text = customer.FullName; _txtPhone.Text = customer.Phone;
-        }
-
-        private void BtnSave_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(_txtName.Text)) throw new Exception("Введите ФИО!");
-                if (_existing == null) _repository.Add(Customer.Create(new Random().Next(1, 9999), _txtName.Text, _txtPhone.Text));
-                else _repository.Update(Customer.Create(_existing.Id, _txtName.Text, _txtPhone.Text));
-                this.DialogResult = DialogResult.OK; this.Close();
-            }
-            catch (Exception ex) { MessageBox.Show(ex.Message); }
-        }
+            var customer = Customer.Create(existing?.Id ?? 0, name.Text, phone.Text);
+            if (existing is null) repository.Add(customer); else repository.Update(customer);
+            DialogResult = DialogResult.OK;
+        });
+        Controls.AddRange([
+            new Label { Text = "ФИО:", Left = 16, Top = 20, AutoSize = true }, name,
+            new Label { Text = "Телефон:", Left = 16, Top = 55, AutoSize = true }, phone, save
+        ]);
+        AcceptButton = save;
     }
 }

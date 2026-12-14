@@ -1,34 +1,36 @@
-using System;
-using System.Windows.Forms;
-using ElectronicsStore.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace ElectronicsStore
+namespace ElectronicsStore;
+
+public partial class MainForm : Form
 {
-    public partial class MainForm : Form
+    private readonly IServiceProvider? _services;
+
+    public MainForm()
     {
-        public MainForm()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+        Text = "Магазин электроники";
+        StartPosition = FormStartPosition.CenterScreen;
+        var menu = new MenuStrip();
+        var directories = new ToolStripMenuItem("Справочники");
+        directories.DropDownItems.Add("Товары", null, (_, _) => ShowForm<ProductListForm>());
+        directories.DropDownItems.Add("Клиенты", null, (_, _) => ShowForm<CustomerListForm>());
+        var operations = new ToolStripMenuItem("Операции");
+        operations.DropDownItems.Add("Заказы", null, (_, _) => ShowForm<OrderListForm>());
+        menu.Items.AddRange([directories, operations]);
+        MainMenuStrip = menu;
+        Controls.Add(menu);
+    }
 
-        private void MenuProducts_Click(object sender, EventArgs e)
-        {
-            var repo = Program.ServiceProvider.GetService(typeof(IProductRepository)) as IProductRepository;
-            new ProductListForm(repo).ShowDialog();
-        }
+    public MainForm(IServiceProvider services) : this() => _services = services;
 
-        private void MenuCustomers_Click(object sender, EventArgs e)
+    private void ShowForm<T>() where T : Form
+    {
+        if (_services is null) return;
+        StoreUi.Run(this, () =>
         {
-            var repo = Program.ServiceProvider.GetService(typeof(ICustomerRepository)) as ICustomerRepository;
-            new CustomerListForm(repo).ShowDialog();
-        }
-
-        private void MenuOrders_Click(object sender, EventArgs e)
-        {
-            var oRepo = Program.ServiceProvider.GetService(typeof(IOrderRepository)) as IOrderRepository;
-            var pRepo = Program.ServiceProvider.GetService(typeof(IProductRepository)) as IProductRepository;
-            var cRepo = Program.ServiceProvider.GetService(typeof(ICustomerRepository)) as ICustomerRepository;
-            new OrderListForm(oRepo, pRepo, cRepo).ShowDialog();
-        }
+            using var form = ActivatorUtilities.CreateInstance<T>(_services);
+            form.ShowDialog(this);
+        });
     }
 }
