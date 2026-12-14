@@ -20,7 +20,6 @@
             this.ordersItem = new System.Windows.Forms.ToolStripMenuItem();
             this.reportsMenu = new System.Windows.Forms.ToolStripMenuItem();
 
-            // Инициализация меню
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.directoriesMenu, this.operationsMenu, this.reportsMenu });
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";

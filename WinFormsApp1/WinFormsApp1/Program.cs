@@ -7,7 +7,6 @@ namespace ElectronicsStore
 {
     internal static class Program
     {
-        // —оздаем статическое свойство, чтобы формы имели доступ к контейнеру
         public static IServiceProvider ServiceProvider { get; private set; }
 
         [STAThread]
@@ -15,10 +14,8 @@ namespace ElectronicsStore
         {
             ApplicationConfiguration.Initialize();
 
-            // »нициализируем наш IoC-контейнер
             ServiceProvider = DependencyContainer.Configure();
 
-            // «апускаем главную форму
             Application.Run(new MainForm());
         }
     }

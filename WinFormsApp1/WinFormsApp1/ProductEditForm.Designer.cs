@@ -23,24 +23,15 @@ namespace ElectronicsStore
             ((System.ComponentModel.ISupportInitialize)(this._numStock)).BeginInit();
             this.SuspendLayout();
 
-            // lblName
             this.lblName.Text = "Название:"; this.lblName.Location = new System.Drawing.Point(20, 20); this.lblName.Width = 100;
-            // _txtName
             this._txtName.Location = new System.Drawing.Point(130, 20); this._txtName.Width = 200;
-            // lblPrice
             this.lblPrice.Text = "Цена:"; this.lblPrice.Location = new System.Drawing.Point(20, 60); this.lblPrice.Width = 100;
-            // _numPrice
             this._numPrice.Location = new System.Drawing.Point(130, 60); this._numPrice.Width = 200; this._numPrice.DecimalPlaces = 2; this._numPrice.Maximum = 1000000;
-            // lblStock
             this.lblStock.Text = "Кол-во:"; this.lblStock.Location = new System.Drawing.Point(20, 100); this.lblStock.Width = 100;
-            // _numStock
             this._numStock.Location = new System.Drawing.Point(130, 100); this._numStock.Width = 200; this._numStock.Maximum = 10000;
-            // lblCategory
             this.lblCategory.Text = "Категория:"; this.lblCategory.Location = new System.Drawing.Point(20, 140); this.lblCategory.Width = 100;
-            // _cmbCategory
             this._cmbCategory.Location = new System.Drawing.Point(130, 140); this._cmbCategory.Width = 200; this._cmbCategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this._cmbCategory.DataSource = System.Enum.GetValues(typeof(ProductCategory));
-            // btnSave
             this.btnSave.Text = "Сохранить"; this.btnSave.Location = new System.Drawing.Point(130, 190); this.btnSave.Width = 100;
             this.btnSave.Click += new System.EventHandler(this.BtnSave_Click);
 

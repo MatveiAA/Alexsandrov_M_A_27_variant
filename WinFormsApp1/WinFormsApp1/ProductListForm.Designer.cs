@@ -15,9 +15,6 @@
             ((System.ComponentModel.ISupportInitialize)_grid).BeginInit();
             panel.SuspendLayout();
             SuspendLayout();
-            // 
-            // _grid
-            // 
             _grid.AllowUserToAddRows = false;
             _grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             _grid.ColumnHeadersHeight = 29;
@@ -29,9 +26,6 @@
             _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             _grid.Size = new Size(800, 450);
             _grid.TabIndex = 0;
-            // 
-            // panel
-            // 
             panel.Controls.Add(btnAdd);
             panel.Controls.Add(btnEdit);
             panel.Controls.Add(btnDelete);
@@ -40,36 +34,24 @@
             panel.Name = "panel";
             panel.Size = new Size(800, 50);
             panel.TabIndex = 1;
-            // 
-            // btnAdd
-            // 
             btnAdd.Location = new Point(3, 3);
             btnAdd.Name = "btnAdd";
             btnAdd.Size = new Size(100, 23);
             btnAdd.TabIndex = 0;
             btnAdd.Text = "Добавить";
             btnAdd.Click += BtnAdd_Click;
-            // 
-            // btnEdit
-            // 
             btnEdit.Location = new Point(109, 3);
             btnEdit.Name = "btnEdit";
             btnEdit.Size = new Size(100, 23);
             btnEdit.TabIndex = 1;
             btnEdit.Text = "Изменить";
             btnEdit.Click += BtnEdit_Click;
-            // 
-            // btnDelete
-            // 
             btnDelete.Location = new Point(215, 3);
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(100, 23);
             btnDelete.TabIndex = 2;
             btnDelete.Text = "Удалить";
             btnDelete.Click += BtnDelete_Click;
-            // 
-            // ProductListForm
-            // 
             ClientSize = new Size(800, 500);
             Controls.Add(_grid);
             Controls.Add(panel);
